@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>우리집 가계부</title>
 
+<!-- 홈 화면 앱 설정 (iOS/Android) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="가계부">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4F6EF7">
+<link id="apple-touch-icon" rel="apple-touch-icon">
+
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -1099,6 +1107,24 @@ function exportExcel() {
   a.click();
   showToast('엑셀 파일이 저장되었습니다.');
 }
+
+// ── 홈 화면 앱 아이콘 자동 생성 ──
+(function() {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 180;
+  const ctx = cv.getContext('2d');
+  // 파란 배경 (둥근 모서리)
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 180, 180, 36);
+  ctx.fillStyle = '#4F6EF7';
+  ctx.fill();
+  // 📒 이모지
+  ctx.font = '96px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('📒', 90, 94);
+  document.getElementById('apple-touch-icon').href = cv.toDataURL('image/png');
+})();
 
 // ──────────────────────────────────────────────
 init();

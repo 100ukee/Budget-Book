@@ -661,7 +661,7 @@ function init() {
   firebase.initializeApp(FIREBASE_CONFIG);
   db = firebase.firestore();
   // 오프라인 캐시 활성화 (인터넷 없어도 마지막 데이터 표시)
-  db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+  db.enablePersistence().catch(() => {});
 
   const now = new Date();
   currentYear  = now.getFullYear();
@@ -697,6 +697,12 @@ function resetHousehold() {
 
 async function startApp() {
   document.getElementById('loadingScreen').style.display = 'flex';
+  document.getElementById('loadingScreen').innerHTML = `
+    <div style="text-align:center;color:#fff;">
+      <div style="font-size:48px;margin-bottom:16px;">📒</div>
+      <div style="font-size:18px;font-weight:600;margin-bottom:8px;">가계부</div>
+      <div id="loadingMsg" style="font-size:14px;opacity:0.8;">데이터 불러오는 중...</div>
+    </div>`;
   document.getElementById('codeBadge').textContent = `🔑 ${householdCode}`;
   setSyncState('syncing');
 
@@ -704,16 +710,26 @@ async function startApp() {
   updateFixedCatSelect();
   document.getElementById('fDate').value = new Date().toISOString().slice(0, 10);
 
-  // 고정 항목 실시간 구독
   unsubFixed = fixedCol().onSnapshot(snap => {
     fixedCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderFixed();
   }, console.error);
 
-  await loadMonthData();
-
-  document.getElementById('loadingScreen').style.display = 'none';
-  document.getElementById('appRoot').style.display = 'block';
+  try {
+    await loadMonthData();
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('appRoot').style.display = 'block';
+  } catch(e) {
+    console.error('데이터 로드 실패:', e);
+    const msg = document.getElementById('loadingMsg');
+    if (msg) {
+      msg.innerHTML = `
+        <div style="color:#ffcccc;">연결에 실패했어요 😢</div>
+        <div style="font-size:12px;margin-top:8px;opacity:0.7;">${e.code || e.message || '알 수 없는 오류'}</div>
+        <button onclick="location.reload()" style="margin-top:16px;padding:8px 20px;border:none;border-radius:8px;background:#fff;color:#4F6EF7;font-weight:600;cursor:pointer;">다시 시도</button>`;
+    }
+    setSyncState('error');
+  }
 }
 
 // ════════════════════════════════════════════════
